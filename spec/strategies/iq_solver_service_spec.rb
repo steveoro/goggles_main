@@ -15,6 +15,7 @@ RSpec.describe IqSolverService, type: :service do
 
   shared_examples_for 'IqSolverService called with a solvable row' do
     it_behaves_like('IqSolverService valid instance')
+
     describe '#call' do
       it 'returns true (updates the row)' do
         result = subject.call(solvable_row)
@@ -42,6 +43,7 @@ RSpec.describe IqSolverService, type: :service do
 
   shared_examples_for 'IqSolverService called with an unsolvable row' do
     it_behaves_like('IqSolverService valid instance')
+
     describe '#call' do
       it 'returns true (updates the row)' do
         result = subject.call(unsolvable_row)

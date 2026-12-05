@@ -11,10 +11,11 @@ description: End-to-end testing guide for goggles_main, covering dev server setu
 - The app uses MariaDB on the local socket (`/var/run/mysqld/mysqld.sock`) and `root` with no password by default.
 - `config/master.key` must contain the `GOGGLES_MAIN_MASTER_KEY` secret.
 - `storage/` must be a real directory in local development/test because SQLite Solid databases can live there. Production Docker is different: queue/cable are MariaDB-backed (`goggles_queue`, `goggles_cable`) and a dedicated `jobs` container runs the Solid Queue supervisor.
-- DB is seeded/restored from `db/dump/test.sql.bz2` using the custom `db:rebuild` task:
+- DB is seeded/restored from `db/dump/test.sql.bz2` using the custom `db:rebuild` task. The dump is not in this repo (`/db/dump/*` is gitignored): copy it from `goggles_db/spec/dummy/db/dump/test.sql.bz2` first.
   - `RAILS_ENV=development bin/rails db:rebuild from=test to=development`
   - `RAILS_ENV=development bin/rails db:migrate`
-- Note: `db:migrate` may fail at the schema-dump step with `SQLite3::SQLException: near "SHOW"` on the SQLite `cache`/`queue` databases because the `scenic-mysql_adapter` view-dumper is applied to all connections. The primary DB migrations usually complete; if not, set `config.active_record.dump_schema_after_migration = false` in `config/environments/development.rb` for the test run. Ensure the `sqlite3` CLI is installed if you keep `schema_format: :sql` for SQLite.
+- Development and test have one SQLite support DB, `queue` (`storage/<env>_queue.sqlite3`). `config/initializers/scenic_sqlite_schema_dumper.rb` makes Scenic's MySQL view dumper skip SQLite connections, so `db:migrate` no longer fails at the schema-dump step with `SQLite3::SQLException: near "SHOW"`. If that error shows up, check that the initializer is loaded.
+- `bin/dev` starts the web server on port 3000, the dartsass watcher and `bin/jobs` (`Procfile.dev`).
 - `app/assets/builds/application.css` is pre-built by dartsass-rails: a plain `rails server` does NOT recompile sass. After any `.scss` change either run `bin/rails dartsass:build` + hard-reload, or start the app with `bin/dev` (Procfile.dev runs `dartsass:watch`). Otherwise computed styles silently use the stale CSS.
 
 ## Test user
@@ -44,24 +45,25 @@ description: End-to-end testing guide for goggles_main, covering dev server setu
 - Sign in as a manager for the target team (e.g. `leegaweb@gmail.com` / `Password123!` for team `Lake Ramiro Swimming Club ASD`).
 - The `Goggle Cup` command appears in the top `comandi` dropdown when `@current_user_is_manager` or `@current_user_is_admin` is true; link id is `#link-goggle-cups`.
 - Browse page URL: `/goggle_cups`
-- Form fields:
-  - `select[name="season_year"]`
-  - hidden `input[name="team_id"]` set by the `team` autocomplete combo-box (selected label visible in the `ComboBox` widget)
-  - submit button text `Cerca`
-- After searching, available cups appear in `#goggle-cup-titles`.
-- Clicking a cup title requests `/goggle_cups/:id/ranking` with `data-turbo-stream="true"` and replaces `#goggle-cup-ranking` with the rendered `_ranking` partial.
+- Selection form `#goggle-cups-selection-form`:
+  - `select#season_year_select[name="season_year"]`, which submits the form on change
+  - the team selector: an autocomplete for admins; for managers a `select[name="team_id"]`, or a hidden field when they manage one team
+  - submit button text `Carica squadra`
+- With a team loaded: `select#goggle_cup_select` lists its cups (first option: new cup) and `#btn-new-cup` starts a new one.
+- With a cup selected, `#btn-show-precomputed` toggles the stored ranking in `#ranking-panel`, inside `section#goggle-cup-ranking`; a fresh computation replaces that section through `ranking.turbo_stream.erb`.
+- Save, compute, publish and unpublish call the `goggles_api` `GoggleCupManageAPI` (resource `goggle_cup_manage`), so they need the local API running.
 - The ranking shows swimmer name, total score, and a current-vs-old meeting table.
 - A `Mostra tempi base` toggle expands a collapsible base timings section (Bootstrap `data-toggle="collapse"`) when base rows are present.
 
 ## Known gotcha: SQL `@base_year` session variable
 
-- `GogglesDb::GogglesCup3yBaseTimings.with_base_year(year)` executes `SET @base_year = <year>`; the variable is connection-local.
+- `GogglesDb::AbstractBestResult.with_base_year(year)` (inherited by `GogglesCup3yBaseTimings` and the other best-result models) executes `SET @base_year = <year>`, or `SET @base_year = NULL` with nil; the variable is connection-local.
 - The helper function `goggles_db_base_year()` falls back to the computed championship year only when `@base_year` is NULL.
 - Current `SwimmersController#default_base_year` explicitly executes `SET @base_year = NULL` before calling the function, and `GoggleCupsController#with_base_year` resets the variable in an ensure block. If fallback behavior looks stale, verify those resets rather than assuming an old unmerged branch is required.
 
 ## Production/local queue distinction
 
-Local development/test examples in this file refer to SQLite files under `storage/`. Do not use them to reason about production queue locking: current production compose uses MariaDB queue/cable DBs plus the `goggles-jobs` service.
+Local development/test examples in this file refer to SQLite files under `storage/`. Do not use them to reason about production queue locking: current production compose uses MariaDB queue/cable DBs plus the `jobs` service (container `goggles-jobs`).
 
 ## Devin Secrets Needed
 
