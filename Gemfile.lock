@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/steveoro/goggles_db.git
-  revision: 863ddac5b931d920ccd79b4d50a7696ec881a826
+  revision: d89464ab90a8da422ae66ee220ae0877196232d1
   specs:
-    goggles_db (0.10.82)
+    goggles_db (0.20.0)
       acts-as-taggable-on
       acts_as_votable
       caxlsx
@@ -376,7 +376,7 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     json (2.21.2)
-    jwt (3.3.2)
+    jwt (3.4.0)
       base64
     kaminari (1.3.3)
       activesupport (>= 4.1.0)
@@ -423,7 +423,7 @@ GEM
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1202)
-    mini_magick (5.4.0)
+    mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
     minitest (6.1.0)
