@@ -24,13 +24,13 @@ module Version
   MAJOR = '0'
 
   # Minor version.
-  MINOR = '10'
+  MINOR = '20'
 
   # Patch version.
-  PATCH = '82'
+  PATCH = '0'
 
   # Current build version.
-  BUILD = '20261124'
+  BUILD = '20261207'
 
   # Full versioning for the current release.
   FULL = "#{CORE}-#{MAJOR}.#{MINOR}.#{PATCH}-#{BUILD}".freeze

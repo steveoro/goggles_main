@@ -69,6 +69,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'swimmer\/show\?',
       'Alloro'
     )
+
     it 'doesn\'t show the pagination controls' do
       expect(rendered).not_to include('page-link')
     end
@@ -102,6 +103,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'swimmer\/show\?',
       'Anna'
     )
+
     it 'shows the pagination controls' do
       expect(rendered).to include('page-link')
     end
@@ -136,6 +138,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'team\/show\?',
       'nuoto'
     )
+
     it 'shows the pagination controls' do
       expect(rendered).to include('page-link')
     end
@@ -167,6 +170,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'meeting\/show\?',
       'Desenzano'
     )
+
     it 'shows the pagination controls' do
       expect(rendered).to include('page-link')
     end
@@ -198,6 +202,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'user_workshop\/show\?',
       'Workshop'
     )
+
     it 'shows the pagination controls' do
       expect(rendered).to include('page-link')
     end
@@ -229,6 +234,7 @@ RSpec.describe 'search/_search_results.html.haml' do
       'swimming_pool\/show\?',
       'Comunale'
     )
+
     it 'shows the pagination controls' do
       expect(rendered).to include('page-link')
     end
