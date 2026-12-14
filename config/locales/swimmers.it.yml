@@ -67,3 +67,32 @@ it:
         lowest_scores: Punteggi peggiori (non nulli)
         all_time: Di sempre
         average: Media
+    season_trend:
+      title: Andamento stagionale
+      base_year: Anno di inizio
+      note: >-
+        Stagioni a confronto: %{seasons}. Le stagioni sono raggruppate per anno di campionato, come nella Goggles Cup.
+        Sono considerati solo i risultati validi con tempo in vasca da 25 m e 50 m; una differenza negativa indica un tempo più veloce.
+      best: Migliore (gare)
+      best_hint: Miglior tempo della stagione e numero di gare valide
+      vs_last: vs stag. prec.
+      vs_last_hint: Miglior tempo di questa stagione rispetto al miglior tempo della stagione precedente
+      gap_3y: vs top 3 anni
+      gap_3y_hint: Miglior tempo di questa stagione rispetto al miglior tempo delle tre stagioni precedenti
+      in_season: In stagione
+      in_season_hint: Ultima gara di questa stagione rispetto alla prima
+      latest_season: Ultima stagione
+      swims: Gare
+      best_timing: Migliore
+      worst_timing: Peggiore
+      fin_points: Punti FIN
+      avg_vs_last: 'Media vs stagione precedente:'
+      not_swum: non nuotata
+      others:
+        one: Non ancora nuotata in questa stagione (1 gara)
+        other: Non ancora nuotate in questa stagione (%{count} gare)
+      no_current: Ancora nessun risultato per questa stagione.
+      empty: Nessun risultato valido trovato in queste stagioni.
+      faster: più veloce
+      slower: più lento
+      chart_label: 'Tempo migliore, medio e peggiore per stagione: %{event}'

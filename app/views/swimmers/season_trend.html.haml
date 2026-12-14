@@ -1,0 +1,74 @@
+.wrapper-body
+  .spacer-left
+
+  .main-content#top-of-page
+    %section#swimmer-season-trend-title
+      = render(Title::BreadCrumbLinkComponent.new(title: t('swimmers.season_trend.title'),
+               css_icon: 'area-chart', parent_title: t('swimmers.radiography.subtitle'),
+               parent_link: swimmer_show_path(@swimmer)))
+
+    %section.container#swimmer-season-trend
+      .row-fluid.py-1.bg-primary.text-center.text-light
+        %b#swimmer-name= @swimmer.complete_name
+        %small#base-year (#{season_trend_label(@base_year)})
+
+      .row-fluid.my-2#season-trend-filter
+        = form_tag(swimmer_season_trend_path(@swimmer), method: :get, id: 'season-trend-form',
+                   class: 'form-inline') do
+          .input-group
+            = label_tag(:base_year, t('swimmers.season_trend.base_year'), class: 'input-group-text')
+            = number_field_tag(:base_year, @base_year, min: 2000, max: Date.current.year + 1,
+                               class: 'form-control', id: 'base_year')
+            = submit_tag(t('swimmers.radiography.select_base_year'), class: 'btn btn-outline-primary',
+                         id: 'btn-select-base-year')
+
+      %p.small.text-muted#season-trend-note
+        = t('swimmers.season_trend.note',
+            seasons: @trend.years.map { |year| season_trend_label(year) }.to_sentence)
+
+      - if @trend.empty?
+        .alert.alert-info#season-trend-empty
+          = t('swimmers.season_trend.empty')
+      - else
+        - if @trend.current_rows.any?
+          .table-responsive
+            %table.table.table-striped.table-sm#season-trend-current
+              %thead
+                %tr.bg-info.text-light
+                  %th= t('meetings.event')
+                  %th.text-right{ title: t('swimmers.season_trend.best_hint') }
+                    = t('swimmers.season_trend.best')
+                  %th.text-right{ title: t('swimmers.season_trend.vs_last_hint') }
+                    = t('swimmers.season_trend.vs_last')
+                  %th.text-right{ title: t('swimmers.season_trend.gap_3y_hint') }
+                    = t('swimmers.season_trend.gap_3y')
+                  %th.text-right{ title: t('swimmers.season_trend.in_season_hint') }
+                    = t('swimmers.season_trend.in_season')
+              %tbody
+                - @trend.current_rows.each do |row|
+                  = render(partial: 'season_trend_row',
+                           locals: { row: row, trend: @trend, swimmer: @swimmer, current: true })
+        - else
+          %p.text-center#season-trend-no-current
+            %i= t('swimmers.season_trend.no_current')
+
+        - if @trend.other_rows.any?
+          .row-fluid.my-2.py-1.bg-light#season-trend-others-title
+            = render(Switch::RotatingComponent.new(target_id: 'season-trend-others',
+                     title: t('meetings.tooltip.link.click_to_expand')))
+            %b= t('swimmers.season_trend.others', count: @trend.other_rows.size)
+          .collapse#season-trend-others
+            .table-responsive
+              %table.table.table-striped.table-sm#season-trend-other
+                %thead
+                  %tr.bg-secondary.text-light
+                    %th= t('meetings.event')
+                    %th.text-right= t('swimmers.season_trend.latest_season')
+                    %th.text-right{ title: t('swimmers.season_trend.best_hint') }
+                      = t('swimmers.season_trend.best')
+                %tbody
+                  - @trend.other_rows.each do |row|
+                    = render(partial: 'season_trend_row',
+                             locals: { row: row, trend: @trend, swimmer: @swimmer, current: false })
+
+  .spacer-right

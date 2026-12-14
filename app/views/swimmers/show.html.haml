@@ -43,6 +43,9 @@
         %a.my-1.btn.btn-outline-primary#btn-stats{ href: swimmer_history_recap_path(@swimmer) }
           %i.fa.fa-line-chart
           = t('home.dashboard.history_btn')
+        %a.my-1.btn.btn-outline-primary#btn-season-trend{ href: swimmer_season_trend_path(@swimmer) }
+          %i.fa.fa-area-chart
+          = t('swimmers.season_trend.title')
         %a.my-1.btn.btn-outline-primary#btn-meetings{ href: meetings_for_swimmer_path(@swimmer) }
           %i.fa.fa-trophy
           = t('swimmers.radiography.all_meetings')

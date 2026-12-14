@@ -85,6 +85,7 @@ Rails.application.routes.draw do
                                                as: 'swimmer_goggles_cup_base_timings'
   get 'swimmers/goggles_cup_ranking/:id', to: 'swimmers#goggles_cup_ranking',
                                           as: 'swimmer_goggles_cup_ranking'
+  get 'swimmers/season_trend/:id', to: 'swimmers#season_trend', as: 'swimmer_season_trend'
   get 'swimmers/:id/history/:event_type_id', to: 'swimmers#history', as: 'swimmer_history'
   get 'swimmers/:id/event_type_stats/:event_type_id', to: 'swimmers#event_type_stats', as: 'swimmer_event_type_stats'
 

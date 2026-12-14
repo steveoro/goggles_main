@@ -1,3 +1,58 @@
 // Place all the styles related to the swimmer controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: https://sass-lang.com/
+
+// === Season trend page ===
+
+// The page layout is a flex row: without this, wide content stretches the main column
+// beyond the viewport instead of letting the responsive tables scroll on their own.
+.main-content:has(#swimmer-season-trend) {
+  min-width: 0;
+}
+
+// Keeps the 4-digit year readable when the form gets squeezed on narrow screens.
+#season-trend-form #base_year {
+  min-width: 5.5rem;
+}
+
+// Fixed-height container for the per-event chart (the chart itself is responsive and fills it).
+.season-trend-chart {
+  position: relative;
+  height: 15rem;
+  max-width: 42rem;
+  margin: 0.5rem auto;
+}
+
+#season-trend-current,
+#season-trend-other {
+  .trend-detail > td {
+    background-color: #fff;
+  }
+}
+
+// Phones: tighter summary tables, pool type below the event name.
+@media (max-width: 575.98px) {
+  #swimmer-season-trend {
+    padding-left: 6px;
+    padding-right: 6px;
+
+    #season-trend-current,
+    #season-trend-other {
+      font-size: 0.8rem;
+
+      > thead > tr > th,
+      > tbody > tr > td {
+        padding: 0.25rem 0.2rem;
+      }
+
+      .event-name small,
+      .best small {
+        display: block;
+      }
+    }
+
+    .season-trend-chart {
+      height: 13rem;
+    }
+  }
+}

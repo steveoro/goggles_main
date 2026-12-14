@@ -115,6 +115,70 @@ RSpec.describe SwimmersController do
   #-- -------------------------------------------------------------------------
   #++
 
+  describe 'GET /season_trend/:id' do
+    context 'with an unlogged user' do
+      it 'is a redirect to the login path' do
+        get(swimmer_season_trend_path(fixture_row_id))
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'with a logged-in user without an associated swimmer,' do
+      let(:default_year) { GogglesDb::Season.current_championship_year(GogglesDb::SeasonType.mas_fin) }
+
+      before do
+        user = FactoryBot.create(:user)
+        sign_in(user)
+      end
+
+      context 'with a valid row id' do
+        before { get(swimmer_season_trend_path(fixture_row_id)) }
+
+        it 'is successful' do
+          expect(response).to have_http_status(:success)
+        end
+
+        it 'defaults to the championship year of the ongoing FIN season' do
+          html = response.parsed_body
+          expect([html.at_css('#base-year').text, html.at_css('input#base_year')['value']])
+            .to eq(["(#{default_year}/#{(default_year + 1) % 100})", default_year.to_s])
+        end
+      end
+
+      context 'with a valid base_year parameter' do
+        before { get(swimmer_season_trend_path(fixture_row_id, base_year: 2017)) }
+
+        it 'is successful' do
+          expect(response).to have_http_status(:success)
+        end
+
+        it 'uses the requested championship year as the reference one' do
+          expect(response.parsed_body.at_css('#base-year').text).to eq('(2017/18)')
+        end
+
+        it 'compares it with the three championship years before it' do
+          expect(response.parsed_body.at_css('#season-trend-note').text)
+            .to include('2017/18', '2016/17', '2015/16', '2014/15')
+        end
+      end
+
+      context 'with an invalid base_year parameter' do
+        it 'falls back to the default championship year' do
+          get(swimmer_season_trend_path(fixture_row_id, base_year: 'invalid'))
+          expect(response.parsed_body.at_css('input#base_year')['value']).to eq(default_year.to_s)
+        end
+      end
+
+      context 'with an invalid row id' do
+        before { get(swimmer_season_trend_path(-1)) }
+
+        it_behaves_like('invalid row id GET request')
+      end
+    end
+  end
+  #-- -------------------------------------------------------------------------
+  #++
+
   describe 'GET XHR /event_type_stats' do
     let(:event_type_id) { GogglesDb::EventType.all_individuals.sample.id }
 
