@@ -298,6 +298,53 @@ RSpec.describe MeetingsController do
         expect(response).to have_http_status(:success)
       end
     end
+
+    context 'with a team that has many swimmers in the chosen meeting,' do
+      # [meeting_id, team_id] of a team with enough swimmers to tell apart a query per swimmer:
+      let(:fixture_ids) do
+        GogglesDb::MeetingIndividualResult.unscoped
+                                          .joins(meeting_program: { meeting_event: :meeting_session })
+                                          .group('meeting_sessions.meeting_id', 'meeting_individual_results.team_id')
+                                          .having('COUNT(DISTINCT meeting_individual_results.swimmer_id) BETWEEN 20 AND 40')
+                                          .limit(20)
+                                          .pluck('meeting_sessions.meeting_id', 'meeting_individual_results.team_id')
+                                          .sample
+      end
+      let(:team_mirs) do
+        GogglesDb::Meeting.find(fixture_ids.first).meeting_individual_results.for_team(GogglesDb::Team.find(fixture_ids.last))
+      end
+      let(:swimmers_count) { team_mirs.unscope(:order).distinct.count(:swimmer_id) }
+      let(:mir_queries) { [] }
+      let(:swimmers_grid) { Nokogiri::HTML.fragment(response.body).at_css('#team-results-swimmers-grid') }
+
+      before do
+        expect(fixture_ids).to be_an(Array)
+        expect(swimmers_count).to be >= 20
+
+        sign_in(FactoryBot.create(:user))
+        subscriber = ActiveSupport::Notifications.subscribe('sql.active_record') do |*, payload|
+          mir_queries << payload[:sql] if payload[:sql].match?(/\ASELECT .* FROM `meeting_individual_results`/i) && !payload[:cached]
+        end
+        get(meeting_team_results_path(fixture_ids.first), params: { team_id: fixture_ids.last })
+        ActiveSupport::Notifications.unsubscribe(subscriber)
+      end
+
+      it 'returns http success' do
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'lists every swimmer of the team' do
+        expect(swimmers_grid.css('tbody > tr').count).to eq(swimmers_count)
+      end
+
+      it 'lists every individual result of the team beside its swimmer' do
+        expect(swimmers_grid.css('tbody > tr .row.border-bottom').count).to eq(team_mirs.count)
+      end
+
+      it 'does not query the individual results once per swimmer' do
+        expect(mir_queries.count).to be < swimmers_count
+      end
+    end
   end
   #-- -------------------------------------------------------------------------
   #++

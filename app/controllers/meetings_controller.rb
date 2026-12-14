@@ -264,22 +264,22 @@ class MeetingsController < ApplicationController
   end
 
   # Maps all events for each team swimmer.
-  # Returns an Hash keyed by swimmer ID that maps the relation filtering all events involving each swimmer
-  # of the current team.
+  # Returns an Hash keyed by swimmer ID that maps the array of all the MIRs involving each swimmer
+  # of the current team, in the same order as in +mir_list+.
+  #
+  # The whole list is loaded with a single query and then split by swimmer: filtering +mir_list+
+  # once per swimmer costs several queries each (the MIR default scope preloads a dozen associations)
+  # and made the page take 10" and more for teams with 100+ swimmers.
   #
   # == Params:
   # - <tt>meeting_team_swimmers</tt>: the list of all swimmers involved in the current meeting by the current team.
   # - <tt>mir_list</tt>: the MIR list for the current meeting involving the current team.
   #
   # == Returns:
-  # An Hash of meeting events keyed by swimmer ID.
+  # An Hash of MIR arrays keyed by swimmer ID.
   def map_events_per_swimmers_from(meeting_team_swimmers, mir_list)
-    meeting_team_swimmers_ids = meeting_team_swimmers.collect(&:id)
-    events_per_swimmers = {}
-    meeting_team_swimmers_ids.each do |id|
-      events_per_swimmers[id] = mir_list.where(meeting_individual_results: { swimmer_id: id })
-    end
-    events_per_swimmers
+    mirs_by_swimmer_id = mir_list.group_by(&:swimmer_id)
+    meeting_team_swimmers.to_h { |swimmer| [swimmer.id, mirs_by_swimmer_id.fetch(swimmer.id, [])] }
   end
 
   # Maps all meeting event IDs for the current team from all possible results (both individuals & relays).
