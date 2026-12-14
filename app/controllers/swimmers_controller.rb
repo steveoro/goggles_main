@@ -3,7 +3,8 @@
 # = SwimmersController
 #
 class SwimmersController < ApplicationController
-  before_action :authenticate_user!, only: %i[history_recap history goggles_cup_base_timings goggles_cup_ranking]
+  before_action :authenticate_user!, only: %i[history_recap history goggles_cup_base_timings goggles_cup_ranking
+                                              season_trend]
   before_action :prepare_swimmer
 
   # GET /swimmers/:id
@@ -73,6 +74,26 @@ class SwimmersController < ApplicationController
                                                                 season: [:federation_type, { season_type: :federation_type }])
                                                       .where(swimmer_id: @swimmer.id)
   end
+
+  # GET /swimmers/season_trend/:id
+  # Season trend analysis: compares best/worst/average timings of each event swum
+  # during the reference championship year against the 3 championship years before it.
+  # Requires authentication and an existing Swimmer.
+  #
+  # == Params
+  # - :id => a valid Swimmer ID, required
+  # - :base_year => optional reference championship year (defaults to the one of the ongoing FIN season)
+  def season_trend
+    if @swimmer.nil?
+      flash[:warning] = I18n.t('search_view.errors.invalid_request')
+      redirect_to(root_path) && return
+    end
+
+    @base_year = fetch_trend_year
+    @trend = SwimmerStats::SeasonTrend.new(swimmer: @swimmer, base_year: @base_year)
+  end
+  #-- -------------------------------------------------------------------------
+  #++
 
   # GET /swimmers/goggles_cup_ranking/:id
   # Renders the precomputed ranking of the latest published Goggle Cup that the
@@ -202,6 +223,18 @@ class SwimmersController < ApplicationController
     return year.to_i if year.match?(/\A20\d{2}\z/)
 
     default_base_year
+  end
+
+  # Returns the base_year parameter as an integer when valid, otherwise the
+  # championship year of the ongoing FIN season.
+  #
+  # (The engine's default base year isn't used here because it may point to a
+  # championship year that has already been defined but has no results yet.)
+  def fetch_trend_year
+    year = swimmer_params[:base_year].to_s.strip
+    return year.to_i if year.match?(/\A20\d{2}\z/)
+
+    GogglesDb::Season.current_championship_year(GogglesDb::SeasonType.mas_fin)
   end
 
   # Computes the default base championship year using the same SQL function

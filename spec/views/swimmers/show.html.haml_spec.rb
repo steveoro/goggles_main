@@ -63,6 +63,12 @@ RSpec.describe 'swimmers/show.html.haml' do
       expect(btn.attributes['href'].value).to eq(swimmer_history_recap_path(fixture_row))
     end
 
+    it 'shows the swimmer season trend button' do
+      btn = subject.at_css('section#swimmer-buttons a#btn-season-trend')
+      expect(btn).to be_present
+      expect(btn.attributes['href'].value).to eq(swimmer_season_trend_path(fixture_row))
+    end
+
     it 'shows the swimmer meetings button' do
       btn = subject.at_css('section#swimmer-buttons a#btn-meetings')
       expect(btn).to be_present

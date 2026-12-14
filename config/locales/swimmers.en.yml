@@ -67,3 +67,32 @@ en:
         lowest_scores: Lowest scores (not void)
         all_time: All-time
         average: Average
+    season_trend:
+      title: Season trend
+      base_year: Starting year
+      note: >-
+        Seasons compared: %{seasons}. Seasons are grouped by championship year, as in the Goggles Cup.
+        Only valid timed results in 25 m and 50 m pools are considered; a negative difference means faster.
+      best: Best (swims)
+      best_hint: Best timing of the season and number of valid swims
+      vs_last: vs last season
+      vs_last_hint: Best timing of this season against the best timing of the previous season
+      gap_3y: vs 3-yr best
+      gap_3y_hint: Best timing of this season against the best timing of the previous three seasons
+      in_season: In-season
+      in_season_hint: Latest swim of this season against the first one
+      latest_season: Last swum
+      swims: Swims
+      best_timing: Best
+      worst_timing: Worst
+      fin_points: FIN pts
+      avg_vs_last: 'Average vs last season:'
+      not_swum: not swum
+      others:
+        one: Not swum yet this season (1 event)
+        other: Not swum yet this season (%{count} events)
+      no_current: No results yet for this season.
+      empty: No valid results found in these seasons.
+      faster: faster
+      slower: slower
+      chart_label: 'Best, average and worst timing by season: %{event}'

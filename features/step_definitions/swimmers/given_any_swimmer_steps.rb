@@ -63,3 +63,19 @@ Given('I have a chosen a random swimmer with existing Goggles Cup base timings')
   @chosen_swimmer = GogglesDb::Swimmer.find(swimmer_id)
   expect(@chosen_swimmer).to be_a(GogglesDb::Swimmer).and be_valid
 end
+
+# Designed for the Season trend page (test DB has results only up to championship year 2019).
+# Sets @chosen_swimmer
+Given('I have a chosen a random swimmer with results in the championship year {int}') do |year|
+  season_ids = GogglesDb::Season.unscoped.for_championship_year(year).pluck(:id)
+  swimmer_id = GogglesDb::MeetingIndividualResult.unscoped
+                                                 .joins(meeting_program: { meeting_event: { meeting_session: :meeting } })
+                                                 .where(disqualified: false, meetings: { season_id: season_ids },
+                                                        meeting_programs: { pool_type_id: [1, 2] })
+                                                 .where('(meeting_individual_results.minutes * 6000 + meeting_individual_results.seconds * 100 ' \
+                                                        '+ meeting_individual_results.hundredths) > 0')
+                                                 .limit(300).pluck(:swimmer_id).sample
+  expect(swimmer_id).to be_present
+  @chosen_swimmer = GogglesDb::Swimmer.find(swimmer_id)
+  expect(@chosen_swimmer).to be_a(GogglesDb::Swimmer).and be_valid
+end

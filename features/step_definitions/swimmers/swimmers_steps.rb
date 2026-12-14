@@ -24,6 +24,7 @@ Then('I see the swimmer\'s details toolbar buttons') do
   expect(node.find('a#btn-stats').text).to be_present # (history)
   expect(node.find('a#btn-meetings').text).to be_present
   expect(node.find('a#btn-workshops').text).to be_present
+  expect(node.find('a#btn-season-trend').text).to be_present
 end
 #-- ---------------------------------------------------------------------------
 #++
@@ -198,6 +199,75 @@ end
 
 And('the Goggles Cup base year is {string}') do |base_year|
   expect(page).to have_text(I18n.t('swimmers.radiography.base_year_header', base_year: base_year))
+end
+#-- ---------------------------------------------------------------------------
+#++
+
+# Uses @chosen_swimmer
+Then('I browse to the season trend page of the chosen swimmer for the base year {int}') do |base_year|
+  expect(@chosen_swimmer).to be_a(GogglesDb::Swimmer).and be_valid
+  visit(swimmer_season_trend_path(@chosen_swimmer, base_year:))
+end
+
+# Uses @chosen_swimmer
+Then('I am at the season trend page of the chosen swimmer') do
+  expect(@chosen_swimmer).to be_a(GogglesDb::Swimmer).and be_valid
+  expect(page).to have_current_path(swimmer_season_trend_path(@chosen_swimmer), ignore_query: true)
+  find('section#swimmer-season-trend', visible: :visible)
+end
+
+# Uses @chosen_swimmer
+And('I can see the chosen swimmer\'s name as subtitle of the season trend page') do
+  expect(@chosen_swimmer).to be_a(GogglesDb::Swimmer).and be_valid
+  node = find('section#swimmer-season-trend #swimmer-name', visible: :visible)
+  expect(node.text).to eq(@chosen_swimmer.complete_name)
+end
+
+Then('the season trend base year label is {string}') do |label|
+  # (waits for the label, since it may still be loading after a form submit)
+  expect(page).to have_css('section#swimmer-season-trend #base-year', text: "(#{label})", exact_text: true, visible: :visible)
+end
+
+And('I see at least one season trend summary row') do
+  rows = find_all('table#season-trend-current tbody tr.trend-row', visible: :visible)
+  expect(rows.count).to be_positive
+  %w[event-name best vs-last gap-3y in-season].each do |css_class|
+    expect(rows.first).to have_css("td.#{css_class}")
+  end
+end
+
+# Sets @expanded_trend_key (the "<event_type_id>-<pool_type_id>" DOM key of the expanded row)
+When('I expand the details of a random season trend row') do
+  rows = find_all('table#season-trend-current tbody tr.trend-row', visible: :visible)
+  expect(rows.count).to be_positive
+  rnd_row = rows.sample
+  @expanded_trend_key = rnd_row[:id].split('trend-row-').last
+  detail_selector = "tr#trend-detail-#{@expanded_trend_key}"
+
+  5.times do
+    break if page.has_css?("#{detail_selector}.show", wait: 0)
+
+    rnd_row.find('td.event-name .rotating-toggle', visible: :all).click
+    page.has_css?("#{detail_selector}.show", wait: 3)
+  end
+  expect(page).to have_css("#{detail_selector}.show", visible: :visible)
+end
+
+# Uses @expanded_trend_key
+Then('I see the season table with {int} season rows for the expanded season trend row') do |expected_count|
+  detail = find("tr#trend-detail-#{@expanded_trend_key}", visible: :visible)
+  expect(detail).to have_css('table.trend-seasons tbody tr', count: expected_count)
+end
+
+# Uses @expanded_trend_key
+And('I see the season trend chart ready for the expanded season trend row') do
+  detail = find("tr#trend-detail-#{@expanded_trend_key}", visible: :visible)
+  node = detail.find('.season-trend-chart', visible: :visible)
+  detail.find('.season-trend-chart canvas', visible: :visible)
+  # Chart creation is lazy: wait for the ready flag
+  node.has_css?('[data-chart-ready="true"]', wait: 5)
+  expect(node['data-chart-ready']).to eq('true'),
+                                      "expected chart ready=true, got status=#{node['data-chart-status'].inspect} error=#{node['data-chart-error'].inspect}"
 end
 #-- ---------------------------------------------------------------------------
 #++

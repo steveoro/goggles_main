@@ -1,0 +1,60 @@
+-# Summary row + collapsed detail row for a single SwimmerStats::SeasonTrend::Row.
+-# Locals: row, trend (the SeasonTrend instance), swimmer, current (true for events swum in the base year)
+- dom_key = "#{row.event_type.id}-#{row.pool_type.id}"
+- target_id = "trend-detail-#{dom_key}"
+- shown_stat = row.seasons[current ? trend.base_year : row.latest_year]
+- event_label = "#{row.event_type.label} #{row.pool_type.label}"
+
+%tr.trend-row{ id: "trend-row-#{dom_key}", scope: 'row' }
+  %td.event-name.text-nowrap
+    = render(Switch::RotatingComponent.new(target_id: target_id,
+             title: t('meetings.tooltip.link.click_to_expand')))
+    = link_to(row.event_type.label, swimmer_history_path(id: swimmer.id, event_type_id: row.event_type.id))
+    %small.text-muted= row.pool_type.label
+  - unless current
+    %td.latest-season.text-right= season_trend_label(row.latest_year)
+  %td.best.text-right.text-nowrap
+    = season_trend_timing(shown_stat.best)
+    %small.text-muted (#{shown_stat.swims})
+  - if current
+    %td.vs-last.text-right= season_trend_delta_tag(row.vs_last&.hundredths, row.vs_last&.percent)
+    %td.gap-3y.text-right= season_trend_delta_tag(row.gap_3y)
+    %td.in-season.text-right= season_trend_delta_tag(row.in_season)
+
+%tr.trend-detail.collapse{ id: target_id }
+  %td{ colspan: current ? 5 : 3 }
+    .table-responsive
+      %table.table.table-sm.table-borderless.font-75rem.mb-1.trend-seasons
+        %thead
+          %tr.bg-light-cyan2
+            %th= t('swimmers.radiography.season')
+            %th.text-right= t('swimmers.season_trend.swims')
+            %th.text-right= t('swimmers.season_trend.best_timing')
+            %th.text-right= t('swimmers.history.stats.average')
+            %th.text-right= t('swimmers.season_trend.worst_timing')
+            %th.text-right= t('swimmers.season_trend.fin_points')
+        %tbody
+          - trend.years.each do |year|
+            - stat = row.seasons[year]
+            - if stat
+              %tr{ class: ('font-weight-bold' if year == trend.base_year) }
+                %td.season= season_trend_label(year)
+                %td.text-right= stat.swims
+                %td.text-right= season_trend_timing(stat.best)
+                %td.text-right= season_trend_timing(stat.avg)
+                %td.text-right= season_trend_timing(stat.worst)
+                %td.text-right= stat.avg_points || '–'
+            - else
+              %tr.no-results.text-muted
+                %td.season= season_trend_label(year)
+                %td.text-center{ colspan: 5 }= t('swimmers.season_trend.not_swum')
+    - if row.avg_vs_last
+      .font-75rem.text-right.avg-vs-last
+        %i= t('swimmers.season_trend.avg_vs_last')
+        = season_trend_delta_tag(row.avg_vs_last.hundredths, row.avg_vs_last.percent)
+    - chart_points = season_trend_chart_points(row, trend.years)
+    .season-trend-chart{ data: { controller: 'season-trend-chart',
+                                 'season-trend-chart-points-value' => chart_points.to_json,
+                                 'season-trend-chart-labels-value' => season_trend_chart_labels(event_label).to_json } }
+      %canvas{ data: { 'season-trend-chart-target' => 'canvas' },
+               role: 'img', 'aria-label': t('swimmers.season_trend.chart_label', event: event_label) }

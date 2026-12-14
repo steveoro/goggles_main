@@ -50,6 +50,33 @@ export const CHART_COLORS = {
 }
 
 /**
+ * Prepares a timing label given its absolute value in hundredths of seconds.
+ *
+ * @param {integer} value, a timing value expressed as 1/100ths of a second
+ * @returns the corresponding String label for the timing ("[HHh]MM'SS.SS")
+ */
+export const formatTiming = (value) => {
+    const hours = Math.floor(value / 360000)
+    let remainder = Math.floor(value % 360000)
+    const minutes = Math.floor(remainder / 6000)
+    remainder = Math.floor(remainder % 6000)
+    const seconds = Math.floor(remainder / 100)
+    const hundredths = Math.floor(remainder % 100)
+
+    let label = hours > 0 ? `${hours}h ` : ''
+    const secLabel = seconds.toString().length < 2 ? `0${seconds}` : seconds.toString()
+    const hdrLabel = hundredths.toString().length < 2 ? `0${hundredths}` : hundredths.toString()
+
+    if (minutes > 0) {
+        label += `${minutes}'${secLabel}"${hdrLabel}`
+    } else {
+        label += `${secLabel}"${hdrLabel}`
+    }
+
+    return label
+}
+
+/**
  * = Chart.js setup for graphic reports - StimulusJS controller =
  *
  * Simply sets the base configuration for the Chart.js-based chart report
@@ -354,24 +381,7 @@ export default class extends Controller {
      * @returns the corresponding String label for the timing ("[HHh]MM'SS.SS")
      */
     timingFormatter(value) {
-        const hours = Math.floor(value / 360000)
-        let remainder = Math.floor(value % 360000)
-        const minutes = Math.floor(remainder / 6000)
-        remainder = Math.floor(remainder % 6000)
-        const seconds = Math.floor(remainder / 100)
-        const hundredths = Math.floor(remainder % 100)
-
-        let label = hours > 0 ? `${hours}h ` : ''
-        const secLabel = seconds.toString().length < 2 ? `0${seconds}` : seconds.toString()
-        const hdrLabel = hundredths.toString().length < 2 ? `0${hundredths}` : hundredths.toString()
-
-        if (minutes > 0) {
-            label += `${minutes}'${secLabel}"${hdrLabel}`
-        } else {
-            label += `${secLabel}"${hdrLabel}`
-        }
-
-        return label
+        return formatTiming(value)
     }
     // ---------------------------------------------------------------------------
 }
