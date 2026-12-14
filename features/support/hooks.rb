@@ -19,6 +19,18 @@ Before do |scenario|
 
   # Reset Capybara sessions (plural - resets ALL sessions)
   Capybara.reset_sessions!
+
+  # Zero the daily anonymous-request counter of the test browser's IP.
+  # Cucumber commits its writes to the shared test DB (no DatabaseCleaner), so the counter
+  # adds up across scenarios and runs: past AppParameter.max_anonymous_req (500 a day, about
+  # two full local runs) every anonymous request is redirected to the too-many-requests page
+  # and unrelated scenarios fail. The limit itself stays active and tested: the '@throttle'
+  # scenarios set the count they need in their own steps, which run after this hook.
+  #
+  # Test environment only: this file is loaded just by Cucumber, which defaults to the test
+  # environment, but the guard keeps the counters of any other DB untouched even when the
+  # features are run with a different RAILS_ENV.
+  GogglesDb::APIDailyUse.where(route: 'REQ-127.0.0.1', day: Time.zone.today).delete_all if Rails.env.test?
 end
 
 # More aggressive cleanup AFTER each scenario
