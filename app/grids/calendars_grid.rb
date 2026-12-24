@@ -49,19 +49,12 @@ class CalendarsGrid < BaseGrid
   # Required custom column naming: this will add another custom row after each one. See app/views/datagrid/_row.html.haml:19
   column(:calendar_name, header: I18n.t('meetings.meeting'), html: true, mandatory: true, order: false) do |asset|
     if asset.meeting
-      meeting = asset.meeting
-      city_name = if meeting.swimming_pools.present?
-                    pool = meeting.swimming_pools.first
-                    pool.city&.name
-                  elsif asset.meeting_place.present?
-                    asset.meeting_place.to_s.split('-').last.strip
-                  end
-      city_name = city_name&.split(/\s\d/)&.first # Keep just the city name for those cities that include a ZIP code
-      city_name = content_tag(:b) { content_tag(:i, " - #{city_name}") }
+      meeting = MeetingDecorator.decorate(asset.meeting)
+      city_name = content_tag(:b) { content_tag(:i, " - #{meeting.city_name(asset.meeting_place)}") }
       cnt_tag = meeting.cancelled ? :del : :div
-      content_tag(cnt_tag, MeetingDecorator.decorate(meeting).link_to_full_name + city_name)
+      content_tag(cnt_tag, meeting.link_to_full_name + city_name)
     else
-      asset.meeting_name.to_s + city_name.to_s
+      asset.meeting_name.to_s
     end
   end
 end

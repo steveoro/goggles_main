@@ -98,3 +98,40 @@ Given('at least {int} calendar rows are already starred for me') do |tot_calenda
     calendar.meeting.save!
   end
 end
+
+# Rows with meetings in the month displayed by default: the current one (today counts as unexpired).
+# Sets @month_calendars & adds them to @unexpired_calendars
+Given('there are at least {int} unexpired calendar rows in the current month') do |tot_calendar_rows|
+  today = Time.zone.today
+  @month_calendars = ensure_calendar_rows(tot_calendar_rows, today..today.end_of_month)
+  @unexpired_calendars = @unexpired_calendars.to_a | @month_calendars
+end
+
+# Adds rows to @expired_calendars; no rows are added on the first day of the month, which has no past days
+Given('there are some expired calendar rows in the current month, if possible') do
+  @expired_calendars ||= []
+  today = Time.zone.today
+  next if today == today.beginning_of_month
+
+  @expired_calendars |= ensure_calendar_rows(2, today.beginning_of_month..today.yesterday)
+end
+
+# +which+: 'previous' or 'next'
+Given('there is a calendar row in the {word} month') do |which|
+  month = Time.zone.today >> (which == 'previous' ? -1 : 1)
+  ensure_calendar_rows(1, month.all_month)
+end
+
+# Uses @month_calendars; sets @detailed_calendar
+Given('one of the unexpired meetings of the current month has sessions and events') do
+  @detailed_calendar = @month_calendars.find { |row| row.meeting.meeting_sessions.any? { |s| s.meeting_events.any? } }
+  next if @detailed_calendar
+
+  @detailed_calendar = create_calendar_row(rand(Time.zone.today..Time.zone.today.end_of_month))
+  meeting = @detailed_calendar.meeting
+  session = FactoryBot.create(:meeting_session, meeting:, scheduled_date: meeting.header_date)
+  FactoryBot.create(:meeting_event_individual, meeting_session: session)
+  meeting.meeting_sessions.reload
+  @month_calendars << @detailed_calendar
+  @unexpired_calendars |= [@detailed_calendar]
+end

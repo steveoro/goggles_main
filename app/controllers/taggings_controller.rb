@@ -3,7 +3,7 @@
 # = TaggingsController customizations
 #
 class TaggingsController < ApplicationController
-  before_action :authenticate_user!, :validate_ajax_request_and_meeting_id
+  before_action :authenticate_user!, :validate_ajax_request_and_meeting_id, :prepare_user_teams
   before_action :validate_team_id, :prepare_managed_teams, only: :by_team
 
   # XHR POST /by_user/:meeting_id
@@ -73,8 +73,17 @@ class TaggingsController < ApplicationController
     saved_ok
   end
 
+  # Returns +true+ if @meeting is currently tagged either by the current user or by any of the user's teams.
+  # (Same meaning as CalendarsController#prepare_tagged_meeting_ids)
+  def starred?
+    @meeting.tags_by_user_list.include?("u#{current_user.id}") ||
+      @meeting.tags_by_team_list.intersect?(@user_teams.map { |team| "t#{team.id}" })
+  end
+
   # Shared response strategy for tag updates.
+  # Sets <tt>@starred</tt>, needed to update the marks on the calendar page.
   def respond_to_turbo_or_html
+    @starred = starred?
     respond_to do |format|
       format.turbo_stream
       format.html { redirect_to(request.referer || root_path) }

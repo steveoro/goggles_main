@@ -6,16 +6,33 @@ class CalendarsController < ApplicationController
   before_action :authenticate_user!, :prepare_user_teams, :prepare_managed_teams
 
   # GET /current
-  # Prepares all the Calendar rows available for the latest seasons.
+  # Prepares the Calendar for the latest seasons, either as a single month or as a list.
   # Requires authentication.
   #
   # Relies on @last_seasons as collected by ApplicationController#prepare_last_seasons
+  #
+  # == Params (all optional)
+  # - <tt>month</tt>: month to be displayed, as "YYYY-MM"; anything invalid or outside the range of
+  #   the available months falls back to the default month (see CalendarMonth)
+  # - <tt>calendars_grid[meeting_name]</tt>: name filter; when present, only the list is prepared
+  # - <tt>page</tt>: page number for the list
+  #
+  # == Result
+  # - <tt>@grid</tt>: the paginated CalendarsGrid, always set because it's needed also by the filtering form
+  # - <tt>@calendar_month</tt>: the CalendarMonth to be displayed; +nil+ when filtering by name
+  # - <tt>@starred_meeting_ids</tt>: array of Meeting IDs tagged by the user or by the user's teams;
+  #   +nil+ when filtering by name
   #
   def current
     CalendarsGrid.managed_teams = @managed_teams
     @grid = CalendarsGrid.new(grid_filter_params) do |scope|
       scope.where(season_id: filtered_last_season_ids).page(index_params[:page]).per(10)
     end
+    return if @grid_filter_params[:meeting_name].present?
+
+    @calendar_month = CalendarMonth.new(season_ids: filtered_last_season_ids,
+                                        month: CalendarMonth.parse_month(index_params[:month]))
+    @starred_meeting_ids = prepare_tagged_meeting_ids
   end
   #-- -------------------------------------------------------------------------
   #++
@@ -84,7 +101,7 @@ class CalendarsController < ApplicationController
 
   # /index action strong parameters checking
   def index_params
-    params.permit(:page, :per_page)
+    params.permit(:page, :per_page, :month)
   end
 
   # Grid filtering strong parameters checking

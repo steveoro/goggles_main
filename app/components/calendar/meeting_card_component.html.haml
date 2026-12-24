@@ -1,0 +1,34 @@
+.cal-card{ id: "cal-card-#{meeting_id}", class: css_class,
+           data: { meeting_id: meeting_id, days: days.map(&:iso8601).join(' '), calendar_month_target: 'card' } }
+  .cal-card-header
+    .cal-card-side
+      .cal-card-stars
+        -# (The star buttons require the header date)
+        - if meeting.header_date.present?
+          %span.user-star{ id: "user-star-#{meeting_id}", data: { row_id: meeting_id } }
+            = render(user_star_button)
+          - if @managed_teams.present?
+            %span.team-star{ id: "team-star-#{meeting_id}", data: { row_id: meeting_id } }
+              = render(team_star_button)
+      .cal-card-days= days_label
+
+    %button.cal-card-name.collapsed{ type: 'button', 'aria-expanded': 'false', 'aria-controls': body_dom_id,
+                                     data: { toggle: 'collapse', target: "##{body_dom_id}" } }
+      %span.cal-card-title
+        = content_tag(cancelled? ? :del : :span, meeting.decorate.display_label)
+        - if city_name.present?
+          %b.cal-card-city – #{city_name}
+        - if cancelled?
+          %span.badge.badge-danger= t('activerecord.attributes.goggles_db/meeting.cancelled')
+      %i.fa.fa-chevron-down{ 'aria-hidden': 'true' }
+
+  .collapse{ id: body_dom_id }
+    .cal-card-body
+      - unless cancelled?
+        - session_dates.each do |date|
+          .cal-session{ data: { date: date.iso8601 } }
+            %b.cal-session-date= session_label(date)
+            %span.cal-session-events= event_list(date).presence || '–'
+      = link_to(meeting_show_path(id: meeting_id), class: 'cal-meeting-link') do
+        = t('calendars.month.open_meeting')
+        %i.fa.fa-angle-right{ 'aria-hidden': 'true' }

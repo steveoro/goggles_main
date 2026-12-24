@@ -1,0 +1,14 @@
+.cal-day{ class: css_class, **html_options }
+  - if in_month?
+    %button.cal-day-num{ type: 'button', 'aria-pressed': 'false', 'aria-label': heading }= date.day
+    - entries.each do |entry|
+      - meeting = entry.meeting.decorate
+      %button.cal-chip{ type: 'button', class: chip_css_class(entry), title: meeting.display_label,
+                        data: { meeting_id: meeting.id, date: date.iso8601,
+                                action: 'calendar-month#openMeeting' } }
+        %span.cal-star-mark{ class: "cal-star-mark-#{meeting.id}" }<
+          = render(Calendar::StarMarkComponent.new(starred: starred?(entry)))
+        -# (Without a city, use the short name but only on phones, where the full one is hidden)
+        %span.cal-chip-city{ class: ('d-md-none' if entry.city_name.blank?) }
+          = entry.city_name.presence || meeting.short_label
+        %span.cal-chip-name= meeting.name_with_edition

@@ -187,3 +187,37 @@ RSpec.shared_context('calendar_grid rendered with valid & not expired meeting da
 end
 #-- ---------------------------------------------------------------------------
 #++
+
+# Month view of the current calendar page.
+#
+# REQUIRES/ASSUMES:
+# - parsed_node.....: the Nokogiri::HTML::DocumentFragment object from the rendered view
+# - all_meetings....: list of all the meetings of the displayed month
+# - calendar_month..: the displayed CalendarMonth
+shared_examples_for('calendars/current.html.haml rendered in month mode') do
+  it 'includes the section title with the link to go back to the dashboard' do
+    expect(parsed_node.at_css('section#current-calendars-title h4').text.strip).to include(I18n.t('calendars.dashboard.title'))
+    expect(parsed_node.at_css('section#current-calendars-title a#back-to-parent')['href']).to eq(home_dashboard_path)
+  end
+
+  it 'includes the filtering form with its show button' do
+    expect(parsed_node.at_css('section#data-grid form input#calendars_grid_meeting_name')).to be_present
+    expect(parsed_node.at_css('section#data-grid #calendar-month-nav #filter-show-btn button')).to be_present
+  end
+
+  it 'renders the month instead of the list' do
+    expect(parsed_node.at_css('section.container#data-grid #calendar-month .cal-grid')).to be_present
+    expect(parsed_node.css('.cal-day').size).to eq(calendar_month.weeks.flatten.size)
+    expect(parsed_node.at_css('#datagrid-top-row, #data-grid table, #back-to-month')).to be_nil
+  end
+
+  it 'renders a chip for each day & a single card with the user star for each meeting' do
+    all_meetings.each do |meeting|
+      expect(parsed_node.css(".cal-day .cal-chip[data-meeting-id='#{meeting.id}']").size).to eq(entry_for(meeting).days.size)
+      expect(parsed_node.css("#month-meetings .cal-card#cal-card-#{meeting.id}").size).to eq(1)
+      expect(parsed_node.css("#month-meetings span.user-star#user-star-#{meeting.id}").size).to eq(1)
+    end
+  end
+end
+#-- ---------------------------------------------------------------------------
+#++

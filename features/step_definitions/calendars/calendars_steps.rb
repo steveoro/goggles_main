@@ -12,27 +12,16 @@ When('I am at the Calendars {string} page') do |page_name|
   expect(page).to have_current_path(path_to_expect)
 end
 
-Then('I can see the pagination controls on the calendar current page when there are enough rows') do
-  last_season_id = GogglesDb::LastSeasonId.limit(1).pick(:id)
-  last_season = GogglesDb::Season.find_by(id: last_season_id)
-  if GogglesDb::Calendar.where(season_id: last_season.id).count > 10
-    find('#pagination-top nav#paginator-controls')
-    find('#pagination-bottom nav#paginator-controls')
-  end
-end
-# -----------------------------------------------------------------------------
-
 # Relies on @unexpired_calendars & @expired_calendars instead of checking the star button status
 # (NOTE: for an alternative take on this, see the same step implementation for the team star context)
 Then('I can see the calendar row star button enabled or disabled depending on the row status') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  find_all('#data-grid table.table tbody tr td.text-center span.user-star').each do |star_node|
+  calendar_star_nodes('user').each do |star_node|
     row_id = star_node['data-row-id'].to_i
 
     if @unexpired_calendars.pluck(:meeting_id).include?(row_id) # Unexpired? => must be enabled
       btn = find("#btn-row-star-#{row_id}")
       expect(btn).to be_present
-      expect(btn).to have_no_css('disabled')
+      expect(btn[:class].to_s).not_to include('disabled')
       expect(btn[:href]).to include(taggings_by_user_path(meeting_id: row_id))
     elsif @expired_calendars.pluck(:meeting_id).include?(row_id) # Expired? => disabled for sure
       expect(find("i#btn-row-star-#{row_id}.disabled")).to be_present
@@ -42,16 +31,14 @@ Then('I can see the calendar row star button enabled or disabled depending on th
 end
 
 Then('I cannot see the team row tag button available in any row') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  find_all('#data-grid table.table tbody tr td.text-center span.team-star').each do |star_node|
+  calendar_star_nodes('team').each do |star_node|
     row_id = star_node['data-row-id'].to_i
     expect(find("i#btn-team-star-#{row_id}.disabled")).to be_present
   end
 end
 
 Then('I can see the calendar team star button enabled or disabled depending on the row status') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  find_all('#data-grid table.table tbody tr td.text-center span.team-star').each do |star_node|
+  calendar_star_nodes('team').each do |star_node|
     row_id = star_node['data-row-id'].to_i
     meeting = GogglesDb::Meeting.find(row_id)
     # If the meeting isn't expired yet, the team-star button should be available
@@ -59,7 +46,7 @@ Then('I can see the calendar team star button enabled or disabled depending on t
     if meeting.header_date >= Time.zone.today
       btn = find("#btn-team-star-#{row_id}")
       expect(btn).to be_present
-      expect(btn).to have_no_css('disabled')
+      expect(btn[:class].to_s).not_to include('disabled')
     else
       expect(find("i#btn-team-star-#{row_id}.disabled")).to be_present
     end
@@ -69,8 +56,7 @@ end
 
 # Scans current calendar page & sets @chosen_calendar_row_id from enabled & untagged rows
 When('I choose a row from the displayed calendar page to be starred for myself') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  enabled_row_stars = find_all('#data-grid table.table tbody tr td.text-center span.user-star').select do |star_node|
+  enabled_row_stars = calendar_star_nodes('user').select do |star_node|
     row_id = star_node['data-row-id'].to_i
     meeting = GogglesDb::Meeting.find(row_id)
     # Unexpired & untagged yet:
@@ -84,8 +70,7 @@ end
 
 # Scans current calendar page & sets @chosen_calendar_row_id from *already tagged* rows
 When('I choose a row from the displayed calendar page to be unstarred') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  tagged_row_stars = find_all('#data-grid table.table tbody tr td.text-center span.user-star').select do |star_node|
+  tagged_row_stars = calendar_star_nodes('user').select do |star_node|
     row_id = star_node['data-row-id'].to_i
     star_node.find("#btn-row-star-#{row_id} i")['class'].include?('fa fa-star')
   end
@@ -96,8 +81,7 @@ end
 
 # Scans current calendar page & sets @chosen_calendar_row_id from enabled & untagged rows
 When('I choose a row from the displayed calendar page for team tagging') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  enabled_row_stars = find_all('#data-grid table.table tbody tr td.text-center span.team-star').select do |star_node|
+  enabled_row_stars = calendar_star_nodes('team').select do |star_node|
     row_id = star_node['data-row-id'].to_i
     meeting = GogglesDb::Meeting.find(row_id)
     # Unexpired & untagged yet:
@@ -155,6 +139,8 @@ end
 
 When('I click the team selection modal to confirm the default selection') do
   find_by_id('btn-team-star-submit').click
+  # Wait for the modal to be gone, otherwise it may intercept the next click:
+  expect(page).to have_no_css('.modal-backdrop')
   wait_for_ajax && sleep(1) && wait_for_ajax
 end
 
@@ -167,8 +153,7 @@ Then('I can see the pagination controls on the calendar starred page when there 
 end
 
 Then('I can only see starred or expired calendar rows') do
-  find('#data-grid table.table tbody tr', visible: :visible)
-  find_all('#data-grid table.table tbody tr td.text-center span.user-star').each do |star_node|
+  calendar_star_nodes('user').each do |star_node|
     row_id = star_node['data-row-id'].to_i
     btn = find("#btn-row-star-#{row_id}")
     expect(btn).to be_present

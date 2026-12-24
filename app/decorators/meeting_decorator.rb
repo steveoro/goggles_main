@@ -19,6 +19,25 @@ class MeetingDecorator < Draper::Decorator
     @decorated ||= object.decorate
   end
 
+  # Returns the name of the city hosting the meeting, taken from its first swimming pool.
+  # Anything following the first number is removed, typically the ZIP code ("Lodi 26900 (LO)" => "Lodi").
+  #
+  # == Params
+  # - <tt>fallback_place</tt>: full address used only when the meeting has no swimming pools yet;
+  #   its last part, separated by a dash, is assumed to be the city (usually, the calendar's +meeting_place+).
+  #
+  # == Returns
+  # The city name as a String or +nil+ when unknown.
+  #
+  def city_name(fallback_place = nil)
+    name = if object.swimming_pools.present?
+             object.swimming_pools.first.city&.name
+           else
+             fallback_place.to_s.split('-').last&.strip
+           end
+    name&.split(/\s\d/)&.first
+  end
+
   # Returns an hash having, as keys, each session date as string and, as values, the array
   # of event types (as short string labels), memoized.
   #

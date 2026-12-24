@@ -26,6 +26,52 @@ RSpec.describe MeetingDecorator, type: :decorator do
     end
   end
 
+  describe '#city_name' do
+    context 'for a meeting with a swimming pool,' do
+      let(:model_obj) { FactoryBot.create(:meeting_session, swimming_pool:).meeting }
+      let(:swimming_pool) { FactoryBot.create(:swimming_pool, city:) }
+      let(:city) { FactoryBot.create(:city, name: 'Reggio Emilia') }
+
+      it 'is the city of the pool, ignoring the fallback place' do
+        expect(subject.city_name).to eq('Reggio Emilia')
+        expect(subject.city_name('VIA MIOLA, 19 - Saronno')).to eq('Reggio Emilia')
+      end
+
+      it 'uses the first pool when there are more' do
+        FactoryBot.create(:meeting_session, meeting: model_obj, session_order: 99)
+        expect(model_obj.reload.swimming_pools.count).to eq(2)
+        expect(subject.city_name).to eq('Reggio Emilia')
+      end
+
+      it 'does not include the ZIP code' do
+        city.update!(name: 'Reggio Emilia 42100 (RE)')
+        expect(subject.city_name).to eq('Reggio Emilia')
+      end
+
+      it 'is nil when the pool has no city, even with a fallback place' do
+        model_obj.swimming_pools.to_a.first.city = nil # (in memory only: not a valid row)
+        expect(subject.city_name('VIA MIOLA, 19 - Saronno')).to be_nil
+      end
+    end
+
+    context 'for a meeting without swimming pools,' do
+      let(:model_obj) { FactoryBot.create(:meeting) }
+
+      it 'is the last part of the fallback place, without the ZIP code' do
+        expect(subject.city_name('PISCINA COMUNALE - VIA MIOLA, 19 - Saronno')).to eq('Saronno')
+        expect(subject.city_name('PISCINA COMUNALE, VIA MIOLA, 19 - Saronno 21047 (VA)')).to eq('Saronno')
+        expect(subject.city_name('Saronno')).to eq('Saronno')
+      end
+
+      it 'is nil when the fallback place is missing or does not include a name' do
+        [nil, '', ' ', '-', ' - '].each do |fallback_place|
+          expect(subject.city_name(fallback_place)).to be_nil
+        end
+        expect(subject.city_name).to be_nil
+      end
+    end
+  end
+
   describe '#hash_of_session_dates_and_event_type_codes' do
     context 'for a meeting with more than 1 session,' do
       let(:meeting_multiple_sessions) do
