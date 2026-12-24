@@ -1,3 +1,329 @@
 // Place all the styles related to the calendars controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: https://sass-lang.com/
+
+// === Month view (see app/components/calendar) ===
+
+$cal-border-color: #dee2e6;
+$cal-accent-color: #007bff;
+
+// The page layout is a flex row: without this, wide content stretches the main column
+// beyond the viewport, making the whole page scroll sideways on phones.
+.main-content:has(#calendar-month) {
+  min-width: 0;
+}
+
+// A month needs all the available width: drop the side columns on anything smaller than a desktop.
+@media (max-width: 1199.98px) {
+  .wrapper-body:has(#calendar-month) {
+    > .spacer-left,
+    > .spacer-right {
+      width: 0;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  #data-grid:has(#calendar-month) {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+
+// --- Navigation ---
+
+#data-grid:has(#calendar-month) #filter-panel .card {
+  margin-bottom: 0.5rem;
+}
+
+#calendar-month-nav {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  .btn {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    line-height: 1.6rem;
+  }
+
+  #month-title {
+    margin: 0;
+    // Wide enough for the longest month, so that the buttons don't move while browsing
+    min-width: 9.2rem;
+    text-align: center;
+    font-size: 1.05rem;
+  }
+
+  .cal-toolbar {
+    display: flex;
+    margin-left: auto;
+
+    #filter-show-btn {
+      margin-left: 0.4rem;
+    }
+  }
+}
+
+// --- Month grid ---
+
+// Nearly all meetings are held during the weekend: on phones, those columns get more room.
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 1.6fr));
+  border-top: 1px solid $cal-border-color;
+  border-left: 1px solid $cal-border-color;
+}
+
+.cal-weekday,
+.cal-day {
+  border-right: 1px solid $cal-border-color;
+  border-bottom: 1px solid $cal-border-color;
+}
+
+.cal-weekday {
+  padding: 0.15rem 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: #495057;
+  background-color: #f8f9fa;
+}
+
+.cal-day {
+  min-height: 3rem;
+  padding: 2px;
+  background-color: #fff;
+  cursor: pointer;
+
+  &.cal-day--out {
+    background-color: #f1f3f5;
+    cursor: default;
+  }
+
+  &.cal-day--today {
+    box-shadow: inset 0 0 0 1px $cal-accent-color;
+
+    .cal-day-num {
+      font-weight: bold;
+      color: $cal-accent-color;
+    }
+  }
+
+  &.cal-day--selected {
+    background-color: #fff3cd;
+    box-shadow: inset 0 0 0 2px $cal-accent-color;
+  }
+}
+
+// (A button, but without its usual look)
+.cal-day-num {
+  display: block;
+  width: 100%;
+  padding: 0 0.2rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.2rem;
+  color: #495057;
+
+  &:focus {
+    outline: 2px solid $cal-accent-color;
+    outline-offset: -2px;
+  }
+}
+
+.cal-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0.1rem 0.15rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: #212529;
+
+  // Touch screens (phones & tablets): the browser snaps any tap nearby onto the chips, so that a day
+  // could not be deselected by tapping its number. There, the chips ignore the pointer and the whole
+  // cell selects the day; the details of a meeting are opened by tapping its name on the list.
+  @media (pointer: coarse) {
+    pointer-events: none;
+  }
+
+  &.cal-chip--cancelled {
+    text-decoration: line-through;
+  }
+}
+
+.cal-chip-city,
+.cal-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-chip-city {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cal-chip-name {
+  display: none;
+}
+
+.cal-star-mark {
+  // (Darker than the star button, to be readable at this size)
+  color: #a65b00;
+
+  .fa {
+    margin-right: 0.1rem;
+  }
+}
+
+// --- List of meetings ---
+
+.cal-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  margin-top: 0.5rem;
+
+  #month-list-heading {
+    margin: 0;
+  }
+}
+
+.cal-card {
+  margin-bottom: 0.25rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.cal-card-header {
+  display: flex;
+  align-items: stretch;
+}
+
+.cal-card-side {
+  flex: none;
+  min-width: 4.5rem;
+  padding: 0 0.25rem;
+  text-align: center;
+}
+
+.cal-card-stars {
+  display: flex;
+  justify-content: center;
+
+  // Comfortable tap targets
+  .user-star > *,
+  .team-star > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2rem;
+  }
+}
+
+.cal-card-days {
+  max-width: 5.5rem;
+  margin: 0 auto;
+  padding-bottom: 0.2rem;
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+.cal-card-name {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: #212529;
+
+  .cal-card-title {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .fa {
+    margin-left: 0.5rem;
+    color: #6c757d;
+    transition: transform 0.2s;
+  }
+
+  &:not(.collapsed) .fa {
+    transform: rotate(180deg);
+  }
+
+  // Compact when collapsed, full name when expanded
+  &.collapsed .cal-card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.cal-card-body {
+  padding: 0.25rem 0.5rem 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 0.8rem;
+}
+
+.cal-session {
+  display: flex;
+  margin-bottom: 0.25rem;
+
+  .cal-session-date {
+    flex: none;
+    width: 5rem;
+  }
+}
+
+.cal-meeting-link {
+  display: inline-block;
+  padding: 0.35rem 0;
+}
+
+@media (min-width: 768px) {
+  .cal-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .cal-day {
+    min-height: 5rem;
+  }
+
+  .cal-chip {
+    font-size: 0.75rem;
+  }
+
+  .cal-chip-city {
+    // (Any basis will do, as long as it leaves no room for the name on the same line)
+    flex-basis: 50%;
+    font-weight: bold;
+  }
+
+  .cal-chip-name {
+    display: block;
+    flex: 0 0 100%;
+  }
+
+  .cal-card-name {
+    font-size: 0.9rem;
+  }
+}

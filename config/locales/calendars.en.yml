@@ -2,6 +2,7 @@ en:
   calendars:
     dashboard:
       title: Calendar
+      filter: 'Filter:'
       params:
         meeting_name: 'Name: ~%{value}'
       starred_title: "Tagged as 'Starred'"
@@ -14,6 +15,19 @@ en:
         title: "Date ⬇"
       place:
         title: "Venue"
+    month:
+      previous: "Previous month"
+      next: "Next month"
+      today: "Today"
+      whole_month: "Whole month"
+      heading:
+        one: "%{label} · %{count} meeting"
+        other: "%{label} · %{count} meetings"
+      no_meetings_on_day: "No meetings on this day"
+      no_meetings: "No meetings this month"
+      open_meeting: "Go to the meeting page"
+      search_results: "Search results"
+      back_to_month: "Back to the month"
     tagging:
       team:
         title: "📆 Tag as 'registerable' for the team:"

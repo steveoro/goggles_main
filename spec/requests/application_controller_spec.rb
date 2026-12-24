@@ -52,7 +52,8 @@ RSpec.describe ApplicationController do
             env: { 'REMOTE_ADDR' => test_ip, 'HTTP_USER_AGENT' => 'Main-Test/1.0' }
           )
         end.to change {
-          GogglesDb::APIDailyUseAgent.where(user_agent: 'Main-Test/1.0', day: Time.zone.today).count
+          # (The counter, not the number of rows: the row may already be there, i.e. after a Cucumber run)
+          GogglesDb::APIDailyUseAgent.where(user_agent: 'Main-Test/1.0', day: Time.zone.today).sum(:count)
         }.by(1)
       end
 
@@ -60,7 +61,7 @@ RSpec.describe ApplicationController do
         expect do
           get(root_path, env: { 'REMOTE_ADDR' => test_ip })
         end.to change {
-          GogglesDb::APIDailyUseAgent.where(user_agent: 'unknown', day: Time.zone.today).count
+          GogglesDb::APIDailyUseAgent.where(user_agent: 'unknown', day: Time.zone.today).sum(:count)
         }.by(1)
       end
     end

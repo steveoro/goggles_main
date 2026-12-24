@@ -7,8 +7,23 @@
                css_icon: 'calendar', parent_title: t('home.my.dashboard_name'),
                parent_link: home_dashboard_path))
 
-    = render(partial: 'calendar_grid',
-             locals: { grid: @grid, user_teams: @managed_teams, filterable: true,
-                       grid_filter_params: @grid_filter_params })
+    - if @calendar_month.present?
+      %section.container#data-grid
+        = datagrid_form_for(@grid, method: :get, url: request.path)
+        = render(Calendar::MonthComponent.new(calendar_month: @calendar_month, current_user: current_user,
+                                              managed_teams: @managed_teams,
+                                              starred_meeting_ids: @starred_meeting_ids)) do
+          #filter-show-btn= render(Grid::FilterShowButtonComponent.new)
+
+    - else
+      %section.container.text-center#calendar-search-title
+        %h5= t('calendars.month.search_results')
+        = link_to(calendars_current_path, id: 'back-to-month', class: 'btn btn-sm btn-outline-primary') do
+          %i.fa.fa-calendar{ 'aria-hidden': 'true' }
+          = t('calendars.month.back_to_month')
+
+      = render(partial: 'calendar_grid',
+               locals: { grid: @grid, user_teams: @managed_teams, filterable: true,
+                         grid_filter_params: @grid_filter_params })
 
   .spacer-right

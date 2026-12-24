@@ -2,6 +2,7 @@ it:
   calendars:
     dashboard:
       title: Calendario
+      filter: 'Filtro:'
       params:
         meeting_name: 'Nome: ~%{value}'
       starred_title: "Tag: 'Da Fare'"
@@ -14,6 +15,19 @@ it:
         title: "Data ⬇"
       place:
         title: "Impianto"
+    month:
+      previous: "Mese precedente"
+      next: "Mese successivo"
+      today: "Oggi"
+      whole_month: "Tutto il mese"
+      heading:
+        one: "%{label} · %{count} gara"
+        other: "%{label} · %{count} gare"
+      no_meetings_on_day: "Nessuna gara in questo giorno"
+      no_meetings: "Nessuna gara in questo mese"
+      open_meeting: "Vai alla pagina della gara"
+      search_results: "Risultati della ricerca"
+      back_to_month: "Torna al mese"
     tagging:
       team:
         title: "📆 Tagga come 'prenotabile' per la squadra:"

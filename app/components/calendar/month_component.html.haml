@@ -1,0 +1,29 @@
+#calendar-month{ data: { controller: 'calendar-month', calendar_month_heading_value: heading } }
+  = render(Grid::TeamStarModalComponent.new(current_user: @current_user, user_teams: @managed_teams))
+
+  %nav#calendar-month-nav{ 'aria-label': t('calendars.dashboard.title') }
+    = month_link(@calendar_month.prev_month, 'month-prev', 'chevron-left', t('calendars.month.previous'))
+    %h5#month-title= title
+    = month_link(@calendar_month.next_month, 'month-next', 'chevron-right', t('calendars.month.next'))
+    .cal-toolbar
+      %a.btn.btn-sm.btn-outline-primary#month-today{ href: month_path(@calendar_month.today_month) }
+        = t('calendars.month.today')
+      = content
+
+  .cal-grid
+    - weekday_names.each do |day_name|
+      .cal-weekday= day_name
+    - weeks.flatten.each do |day|
+      = render(Calendar::DayCellComponent.new(day: day, starred_meeting_ids: @starred_meeting_ids))
+
+  #month-meetings
+    .cal-list-header
+      %h6#month-list-heading{ 'aria-live': 'polite', data: { calendar_month_target: 'heading' } }= heading
+      %button.btn.btn-sm.btn-outline-primary.d-none#month-show-all{ type: 'button',
+                                                                    data: { calendar_month_target: 'showAll',
+                                                                            action: 'calendar-month#showAll' } }
+        = t('calendars.month.whole_month')
+    %p.text-center#month-no-meetings{ class: ('d-none' if entries.any?), data: { calendar_month_target: 'empty' } }
+      = entries.any? ? t('calendars.month.no_meetings_on_day') : t('calendars.month.no_meetings')
+    - entries.each do |entry|
+      = render(meeting_card(entry))

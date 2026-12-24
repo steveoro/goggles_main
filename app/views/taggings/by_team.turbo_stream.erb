@@ -11,6 +11,12 @@
   </span>
 <% end %>
 
+<% if @saved_ok %>
+  <%= turbo_stream.update_all(".cal-star-mark-#{@meeting.id}") do %>
+    <%= render(Calendar::StarMarkComponent.new(starred: @starred)) %>
+  <% end %>
+<% end %>
+
 <% if flash.now[:error].present? %>
   <%= turbo_stream.replace('flash-messages-container') do %>
     <%= render(partial: 'goggles/flash_messages') %>
