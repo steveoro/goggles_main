@@ -20,10 +20,6 @@ RSpec.describe SolidStack do
       expect(config.fetch('production').keys).not_to include('cache')
     end
 
-    it 'defines cache, queue, and cable roles for staging' do
-      expect(config.fetch('staging').keys).to include('primary', 'cache', 'queue', 'cable')
-    end
-
     %w[development test].each do |env|
       it "defines only the primary and queue roles for #{env}" do
         expect(config.fetch(env).keys).to contain_exactly('primary', 'queue')
@@ -31,7 +27,7 @@ RSpec.describe SolidStack do
     end
 
     it 'uses ruby schema format for sqlite support databases' do
-      %w[production staging development test].each do |env|
+      %w[production development test].each do |env|
         config.fetch(env).except('primary').each do |role, role_config|
           expect(role_config['schema_format']).to eq(:ruby), "expected :ruby for #{env}.#{role}"
         end
@@ -39,7 +35,7 @@ RSpec.describe SolidStack do
     end
 
     it 'does not disable schema dumps on support databases' do
-      %w[production staging development test].each do |env|
+      %w[production development test].each do |env|
         config.fetch(env).except('primary').each_value do |role_config|
           expect(role_config).not_to have_key('schema_dump')
         end
@@ -68,22 +64,13 @@ RSpec.describe SolidStack do
     end
   end
 
-  describe 'config/cache.yml' do
-    let(:cache_config) { load_yaml('config/cache.yml') }
-
-    it 'points staging at the cache database role' do
-      expect(cache_config.fetch('staging')['database']).to eq('cache')
-    end
-  end
-
   describe 'config/cable.yml' do
     let(:cable_config) { load_yaml('config/cable.yml') }
 
-    it 'uses solid_cable with the cable database role in deployed environments' do
-      %w[production staging].each do |env|
-        expect(cable_config.fetch(env)['adapter']).to eq('solid_cable')
-        expect(cable_config.fetch(env).dig('connects_to', 'database', 'writing')).to eq('cable')
-      end
+    it 'uses solid_cable with the cable database role in production' do
+      production = cable_config.fetch('production')
+      expect(production['adapter']).to eq('solid_cable')
+      expect(production.dig('connects_to', 'database', 'writing')).to eq('cable')
     end
   end
 
