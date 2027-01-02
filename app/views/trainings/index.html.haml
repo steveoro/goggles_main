@@ -12,7 +12,7 @@
         %p.text-center.my-5= t('trainings.creative.empty')
       - else
         .container-fluid
-          .row.row-cols-2.row-cols-md-4#creative-trainings-grid
+          .row.row-cols-2.row-cols-md-3.row-cols-lg-4.justify-content-center#creative-trainings-grid
             - @trainings.each_with_index do |training, index|
               .col.mb-4
                 .card.h-100.shadow-sm
@@ -22,7 +22,7 @@
                     %h4.creative-date
                       %span.creative-weekday= training_weekday(training)
                       = training_date_label(training)
-                    = image_tag(rails_representation_path(training.picture.variant(resize_to_limit: [400, 400])),
+                    = image_tag(rails_representation_path(training.picture.variant(resize_to_limit: [600, 800])),
                                 class: 'card-img-top', alt: training_picture_alt(training), loading: 'lazy')
                   .card-body.p-2.text-center.small
                     %div

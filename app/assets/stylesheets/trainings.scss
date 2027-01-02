@@ -1,11 +1,23 @@
 // Creative trainings gallery
 
+// Always use the whole width: the side columns would squeeze the cards, more so with few trainings
+.wrapper-body:has(#creative-trainings) {
+  > .spacer-left,
+  > .spacer-right {
+    width: 0;
+  }
+
+  > .main-content {
+    min-width: 0;
+  }
+}
+
 #creative-trainings-grid {
   .card-img-top {
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    // Sheets are read from the top left corner: crop the rest
-    object-position: left top;
+    // Same shape as the whiteboards in the pictures, shown whole: the drawings are at the bottom
+    aspect-ratio: 5 / 7;
+    object-fit: contain;
+    background-color: #f8f9fa;
     width: 100%;
     border-radius: 0;
   }
