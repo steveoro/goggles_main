@@ -5,7 +5,9 @@ en:
       empty: No training pictures uploaded yet.
       training_by: 'Training by:'
       created_by: 'Created by:'
-      training_text: Training
+      training_text: Training text
       copy_description: Copy description to clipboard
       previous: Previous image
       next: Next image
+      close: Close
+      open_original: Open the original picture in a new tab

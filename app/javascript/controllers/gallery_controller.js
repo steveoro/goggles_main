@@ -17,22 +17,30 @@ import {
  * - items:      <script type="application/json"> element holding the items JSON
  * - modal:      the modal container element
  * - image:      the <img> showing the current full-size picture
- * - caption:    element receiving the auto-built item title
+ * - imageLink:  the link around the image, opening the original picture in a new tab
+ * - position:   element receiving the "n / total" position among the items of the page
+ * - caption:    element receiving the training date as title
  * - trainingBy: element receiving the 'training_by' value
  * - createdBy:  element receiving the 'created_by' value (as link when swimmer_url is present)
- * - descriptionSection: wrapper shown only when the item has a description
+ * - descriptionSection: wrapper for the description buttons, shown only when the item has a description
+ * - descriptionColumn:  the expandable column with the description; once expanded, it stays
+ *                       so while browsing the other items
  * - description:        the <code> element holding the description text
- * - descriptionToggle:  the expand/collapse link for the description
+ * - descriptionToggle:  the expand/collapse button for the description
+ * - copyButton:         the copy-to-clipboard button for the description
  */
 export default class extends Controller {
     static targets = [
         'items', 'modal', 'image', 'caption', 'trainingBy', 'createdBy',
-        'descriptionSection', 'description', 'descriptionToggle', 'copyButton'
+        'descriptionSection', 'descriptionColumn', 'description', 'descriptionToggle', 'copyButton',
+        'imageLink', 'position'
     ]
 
     connect() {
         this.items = JSON.parse(this.itemsTarget.textContent)
         this.currentIndex = 0
+        this.descriptionExpanded = false
+        this.opener = null
         this.boundKeydown = this.keydown.bind(this)
     }
 
@@ -52,6 +60,7 @@ export default class extends Controller {
     // ('data-gallery-index-param' on the thumbnail carries the item position.)
     open(event) {
         event.preventDefault()
+        this.opener = event.currentTarget
         this.currentIndex = parseInt(event.params.index, 10) || 0
         this.renderCurrent()
         this.showModal()
@@ -86,10 +95,23 @@ export default class extends Controller {
         this.hideModal()
     }
 
-    // Toggles the collapsed description block below the full-size image.
+    // Closes the modal for a click outside of its content.
+    closeOnBackdrop(event) {
+        if (event.target === this.modalTarget) {
+            this.hideModal()
+        }
+    }
+
+    // The picture of the current item has been loaded (or it can't be).
+    imageReady() {
+        this.imageTarget.classList.remove('loading')
+    }
+
+    // Toggles the description column.
     toggleDescription(event) {
         event.preventDefault()
-        this.descriptionTarget.classList.toggle('collapsed-description')
+        this.descriptionExpanded = !this.descriptionExpanded
+        this.renderDescriptionState()
     }
 
     // Copies the description text to the clipboard.
@@ -112,9 +134,16 @@ export default class extends Controller {
             return
         }
 
-        this.imageTarget.src = item.full_url
-        this.imageTarget.alt = item.title
-        this.captionTarget.textContent = item.title
+        // Dim the previous picture until the new one is ready, so that it's never
+        // mistaken for the one of the date in the title:
+        if (this.imageTarget.getAttribute('src') !== item.full_url) {
+            this.imageTarget.classList.add('loading')
+            this.imageTarget.src = item.full_url
+        }
+        this.imageTarget.alt = item.alt
+        this.imageLinkTarget.href = item.full_url
+        this.captionTarget.textContent = item.date_title
+        this.positionTarget.textContent = `${this.currentIndex + 1} / ${this.items.length}`
         this.trainingByTarget.textContent = item.training_by || ''
 
         // 'created_by' renders as a link to the swimmer's page when valid:
@@ -127,15 +156,17 @@ export default class extends Controller {
             this.createdByTarget.textContent = item.created_by || ''
         }
 
-        // Collapsed description section, only when the item has one:
-        if (item.description) {
-            this.descriptionSectionTarget.classList.remove('d-none')
-            this.descriptionTarget.textContent = item.description
-            this.descriptionTarget.classList.add('collapsed-description')
-        } else {
-            this.descriptionSectionTarget.classList.add('d-none')
-            this.descriptionTarget.textContent = ''
-        }
+        this.descriptionTarget.textContent = item.description || ''
+        this.descriptionSectionTarget.classList.toggle('d-none', !item.description)
+        this.renderDescriptionState()
+    }
+
+    // Shows the description column only when expanded and the current item has a description.
+    renderDescriptionState() {
+        const visible = this.descriptionExpanded && this.descriptionTarget.textContent !== ''
+        this.descriptionColumnTarget.classList.toggle('collapsed-description', !visible)
+        this.descriptionToggleTarget.setAttribute('aria-expanded', String(visible))
+        this.descriptionToggleTarget.classList.toggle('active', visible)
     }
 
     showModal() {
@@ -144,6 +175,7 @@ export default class extends Controller {
         this.modalTarget.setAttribute('aria-hidden', 'false')
         document.body.classList.add('modal-open')
         document.addEventListener('keydown', this.boundKeydown)
+        this.modalTarget.focus()
 
         if (!this.backdrop) {
             this.backdrop = document.createElement('div')
@@ -163,6 +195,11 @@ export default class extends Controller {
         if (this.backdrop) {
             this.backdrop.remove()
             this.backdrop = null
+        }
+        // Back to the thumbnail, for keyboard users:
+        if (this.opener) {
+            this.opener.focus({ preventScroll: true })
+            this.opener = null
         }
     }
 

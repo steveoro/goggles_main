@@ -18,13 +18,15 @@ class TrainingsController < ApplicationController
     @trainings = GogglesDb::Training.with_picture
                                     .includes(:swimmer, picture_attachment: :blob)
                                     .by_date(:desc)
+                                    .order(id: :desc) # (keeps the paging stable for sessions on the same date)
                                     .page(params[:page]).per(PER_PAGE)
 
     # Data consumed by the Stimulus 'gallery' controller for the full-size modal:
     @gallery_items = @trainings.map do |training|
       {
         full_url: rails_blob_path(training.picture),
-        title: training.title,
+        date_title: helpers.training_date_title(training),
+        alt: helpers.training_picture_alt(training),
         training_by: training.training_by,
         created_by: training.created_by,
         swimmer_url: training.swimmer.present? ? swimmer_show_path(training.swimmer_id) : nil,
