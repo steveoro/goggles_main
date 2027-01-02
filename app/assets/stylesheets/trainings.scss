@@ -1,15 +1,69 @@
 // Creative trainings gallery
 
+// Always use the whole width: the side columns would squeeze the cards, more so with few trainings
+.wrapper-body:has(#creative-trainings) {
+  > .spacer-left,
+  > .spacer-right {
+    width: 0;
+  }
+
+  > .main-content {
+    min-width: 0;
+  }
+}
+
 #creative-trainings-grid {
   .card-img-top {
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+    // Same shape as the whiteboards in the pictures, shown whole: the drawings are at the bottom
+    aspect-ratio: 5 / 7;
+    object-fit: contain;
+    background-color: #f8f9fa;
     width: 100%;
+    border-radius: 0;
   }
 
   .creative-thumb {
     display: block;
     cursor: zoom-in;
+    color: inherit;
+
+    &:hover {
+      text-decoration: none;
+
+      .creative-date {
+        color: #0056b3;
+      }
+    }
+  }
+
+  // The training date is the title of each card
+  .creative-date {
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .creative-weekday {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #6c757d;
+  }
+
+  @media (max-width: 767.98px) {
+    margin-left: -8px;
+    margin-right: -8px;
+
+    > .col {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .creative-date {
+      font-size: 1rem;
+    }
   }
 }
 
@@ -18,8 +72,84 @@
     max-width: 90vw;
   }
 
+  .modal-title {
+    font-weight: 700;
+  }
+
+  .gallery-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'previous picture next'
+      '. position .';
+    align-items: center;
+    column-gap: 0.5rem;
+    text-align: center;
+  }
+
+  .gallery-previous {
+    grid-area: previous;
+  }
+
+  .gallery-next {
+    grid-area: next;
+  }
+
+  .gallery-position {
+    grid-area: position;
+  }
+
+  .gallery-picture {
+    grid-area: picture;
+    cursor: zoom-in;
+  }
+
   .full-size-image {
-    max-height: 75vh;
+    max-height: 70vh;
+
+    &.loading {
+      opacity: 0.15;
+    }
+  }
+
+  .gallery-credits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+
+  // Phones: the picture takes the whole width, with the buttons below it
+  @media (max-width: 767.98px) {
+    .modal-dialog {
+      max-width: none;
+    }
+
+    .modal-body {
+      padding: 0.75rem;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+    }
+
+    .gallery-stage {
+      grid-template-areas:
+        'picture picture picture'
+        'previous position next';
+      row-gap: 0.5rem;
+    }
+
+    .full-size-image {
+      max-height: 60vh;
+    }
+
+    .description-text {
+      margin-top: 0.75rem;
+    }
   }
 
   // !important: must win over the .description-text display rule below
@@ -34,7 +164,8 @@
     overflow-y: auto;
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 0.85rem;
+    font-size: 1rem;
+    color: #212529;
     text-align: left;
   }
 }

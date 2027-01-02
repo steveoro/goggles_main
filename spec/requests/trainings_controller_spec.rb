@@ -30,7 +30,8 @@ RSpec.describe TrainingsController do
         let!(:with_swimmer) do
           FactoryBot.create(:training_with_picture,
                             training_by: 'Coach One', created_by: 'Swimmer Author',
-                            swimmer: FactoryBot.create(:swimmer), description: "4x100 FR\n2x200 IM")
+                            swimmer: FactoryBot.create(:swimmer), description: "4x100 FR\n2x200 IM",
+                            training_date: Time.zone.parse('2026-12-30 20:30'))
         end
 
         before do
@@ -50,6 +51,17 @@ RSpec.describe TrainingsController do
           expect(response.body).to include('Swimmer Author')
           expect(response.body).to include('Coach Two')
           expect(response.body).to include('Anonymous Author')
+        end
+
+        it 'shows the localized training date as title of each card' do
+          titles = response.parsed_body.css('#creative-trainings-grid .creative-date').map { |node| node.text.squish }
+          expect(titles.count).to eq(2)
+          expect(titles).to include('Mercoledì 30 dicembre 2026')
+        end
+
+        it 'includes the localized training date in the items for the modal title' do
+          items = JSON.parse(response.parsed_body.at_css('#gallery-items').text)
+          expect(items.pluck('date_title')).to include('Mercoledì 30 dicembre 2026')
         end
 
         it 'renders the created_by as a swimmer link only when a swimmer is associated' do

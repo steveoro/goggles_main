@@ -5,7 +5,9 @@ it:
       empty: Nessuna immagine di allenamento caricata al momento.
       training_by: 'Allenamento di:'
       created_by: 'Creato da:'
-      training_text: Allenamento
+      training_text: Testo dell'allenamento
       copy_description: Copia la descrizione negli appunti
       previous: Immagine precedente
       next: Immagine successiva
+      close: Chiudi
+      open_original: Apri l'immagine originale in una nuova scheda

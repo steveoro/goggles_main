@@ -1,0 +1,59 @@
+-# Full-size image gallery modal (driven by the 'gallery' Stimulus controller):
+.modal.fade#creative-gallery-modal{ tabindex: '-1', role: 'dialog',
+                                    'aria-hidden' => 'true',
+                                    'aria-labelledby' => 'creative-gallery-title',
+                                    'data-action' => 'click->gallery#closeOnBackdrop',
+                                    'data-gallery-target' => 'modal' }
+  .modal-dialog.modal-xl.modal-dialog-centered{ role: 'document' }
+    .modal-content
+      .modal-header.py-2
+        %h4.modal-title#creative-gallery-title{ 'data-gallery-target' => 'caption', 'aria-live' => 'polite' }
+        %button.close{ type: 'button', 'aria-label' => t('trainings.creative.close'),
+                       'data-action' => 'gallery#close' }
+          %span{ 'aria-hidden' => 'true' } &times;
+      .modal-body
+        .row
+          -# Image column: fills the whole row until the training text is expanded.
+          .col-12.col-md
+            -# The buttons are at the sides of the image on md+ screens, below it on smaller ones.
+            .gallery-stage
+              %button.btn.btn-outline-primary.gallery-previous{ type: 'button',
+                                                                'data-action' => 'gallery#previous',
+                                                                'aria-label' => t('trainings.creative.previous') }
+                %i.fa.fa-2x.fa-chevron-left
+              %a.gallery-picture{ href: '#', target: '_blank', rel: 'noopener',
+                                  title: t('trainings.creative.open_original'),
+                                  'data-gallery-target' => 'imageLink' }
+                %img.img-fluid.full-size-image{ 'data-gallery-target' => 'image',
+                                                'data-action' => 'load->gallery#imageReady error->gallery#imageReady',
+                                                alt: '' }
+              .gallery-position.text-muted{ 'data-gallery-target' => 'position' }
+              %button.btn.btn-outline-primary.gallery-next{ type: 'button',
+                                                            'data-action' => 'gallery#next',
+                                                            'aria-label' => t('trainings.creative.next') }
+                %i.fa.fa-2x.fa-chevron-right
+            .gallery-credits
+              %div
+                %strong= t('trainings.creative.training_by')
+                %span{ 'data-gallery-target' => 'trainingBy' }
+              %div
+                %strong= t('trainings.creative.created_by')
+                %span{ 'data-gallery-target' => 'createdBy' }
+              .d-none{ 'data-gallery-target' => 'descriptionSection' }
+                %button.btn.btn-sm.btn-outline-primary{ type: 'button',
+                                                        'data-action' => 'gallery#toggleDescription',
+                                                        'data-gallery-target' => 'descriptionToggle',
+                                                        'aria-expanded' => 'false',
+                                                        'aria-controls' => 'creative-training-text' }
+                  %i.fa.fa-align-left
+                  = t('trainings.creative.training_text')
+                %button.btn.btn-sm.btn-outline-secondary{ type: 'button',
+                                                          'data-action' => 'gallery#copyDescription',
+                                                          'data-gallery-target' => 'copyButton',
+                                                          'aria-label' => t('trainings.creative.copy_description'),
+                                                          title: t('trainings.creative.copy_description') }
+                  %i.fa.fa-clipboard
+          -# Training text column: collapsed by default; when expanded, it stacks under the
+          -# image on small displays and sits beside it on md+ screens.
+          .col-12.col-md-4.collapsed-description#creative-training-text{ 'data-gallery-target' => 'descriptionColumn' }
+            %code.description-text.bg-light.p-2{ 'data-gallery-target' => 'description' }
